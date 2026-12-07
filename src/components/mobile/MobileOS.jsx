@@ -10,7 +10,7 @@ import MobileSearch from "./MobileSearch";
 import { useClock, useBattery } from "../../hooks/useSystemStatus";
 import useActivityFeed from "../../hooks/useActivityFeed";
 
-// Same wallpaper language as the desktop: soft sage radial washes + faint line art.
+// Soft sky-blue radial washes matching the desktop base wallpaper.
 const WALLPAPER =
   "radial-gradient(circle at 12% 8%, rgba(62,142,217,0.16), transparent 42%)," +
   "radial-gradient(circle at 88% 14%, rgba(95,181,232,0.14), transparent 45%)," +
@@ -18,7 +18,7 @@ const WALLPAPER =
   "radial-gradient(circle at 8% 86%, rgba(207,227,242,0.5), transparent 45%)," +
   "linear-gradient(160deg, #EFF8FF 0%, #E6F3FC 45%, #DCEEF9 100%)";
 
-export default function MobileOS() {
+export default function MobileOS({ prefs = {}, onUpdatePrefs }) {
   const [openId, setOpenId] = useState(null);
   const [shadeOpen, setShadeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -27,26 +27,29 @@ export default function MobileOS() {
   const battery = useBattery();
   const feed = useActivityFeed();
 
-  // Let the phone's back button/gesture close the open app instead of leaving the site.
   useEffect(() => {
     const onPop = () => setOpenId(null);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const openApp = (app) => {
+  const openApp = (appOrId) => {
+    const app = typeof appOrId === "string" ? apps.find((a) => a.id === appOrId) : appOrId;
+    if (!app) return;
+
+    setShadeOpen(false);
+    setSearchOpen(false);
+
     if (app.type === "link") {
       window.open(app.url, "_blank", "noopener,noreferrer");
       return;
     }
-    setShadeOpen(false);
-    setSearchOpen(false);
     if (openId === null) window.history.pushState({ mobileApp: app.id }, "");
     setOpenId(app.id);
   };
 
   const goHome = () => {
-    if (window.history.state?.mobileApp) window.history.back(); // popstate closes it
+    if (window.history.state?.mobileApp) window.history.back();
     else setOpenId(null);
   };
 
@@ -57,11 +60,16 @@ export default function MobileOS() {
 
   const openApp_ = openId ? apps.find((a) => a.id === openId) : null;
 
+  const settingsCtx = {
+    skipBoot: Boolean(prefs.skipBoot),
+    setSkipBoot: (v) => onUpdatePrefs?.({ skipBoot: v }),
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.45 }}
       className="relative w-full h-full overflow-hidden"
       style={{ background: WALLPAPER }}
     >
@@ -84,7 +92,11 @@ export default function MobileOS() {
       <AnimatePresence>
         {openApp_ && (
           <AppScreen key={openApp_.id} app={openApp_} onClose={goHome}>
-            <WindowContent appId={openApp_.id} />
+            <WindowContent
+              appId={openApp_.id}
+              onOpenApp={openApp}
+              settings={settingsCtx}
+            />
           </AppScreen>
         )}
       </AnimatePresence>

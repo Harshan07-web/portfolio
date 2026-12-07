@@ -1,5 +1,5 @@
-// Minimal line-art icon set — replaces emoji icons across the desktop/taskbar.
-// Single color, currentColor-driven so they inherit text color via className.
+// Minimal line-art icon set — single color, currentColor-driven.
+// Zero emojis anywhere in the UI.
 
 const base = {
   fill: "none",
@@ -32,6 +32,15 @@ export function AppIcon({ id, className = "w-7 h-7" }) {
           <path d="M6.5 3h8L19 6.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
           <path d="M14 3v3.5a1 1 0 0 0 1 1H19" />
           <path d="M8.5 12h7M8.5 15h7M8.5 9h3" />
+        </svg>
+      );
+
+    case "leetcode":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M9 8L4.5 12.5 9 17" />
+          <path d="M15 8l4.5 4.5L15 17" />
+          <path d="M13 6.5l-2 11" />
         </svg>
       );
 
@@ -134,8 +143,8 @@ export function AppIcon({ id, className = "w-7 h-7" }) {
     case "activities":
       return (
         <svg viewBox="0 0 24 24" {...base} className={className}>
-          <circle cx="12" cy="7" r="4" />
-          <path d="M5.5 21v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2" />
+          <path d="M4 19V5" />
+          <path d="M4 6h11l-2 3.5L15 13H4" />
         </svg>
       );
 
@@ -149,8 +158,6 @@ export function AppIcon({ id, className = "w-7 h-7" }) {
   }
 }
 
-// Activity-feed icons — same line-art language as AppIcon, used for
-// notification rows instead of emoji.
 export function NotificationIcon({ type, className = "w-4 h-4" }) {
   switch (type) {
     case "push":
@@ -246,29 +253,209 @@ export function NotificationIcon({ type, className = "w-4 h-4" }) {
     case "leetcode":
       return (
         <svg viewBox="0 0 24 24" {...base} className={className}>
-          <polygon points="12 3 21 12 12 21 3 12" />
+          <path d="M9 8L4.5 12.5 9 17" />
+          <path d="M15 8l4.5 4.5L15 17" />
+          <path d="M13 6.5l-2 11" />
         </svg>
       );
 
-    case "neetcode":
+    case "repo":
       return (
         <svg viewBox="0 0 24 24" {...base} className={className}>
-          <circle cx="6" cy="7" r="2" />
-          <circle cx="18" cy="7" r="2" />
-          <circle cx="12" cy="17" r="2" />
-          <path d="M7.7 8.3L10.5 15.3" />
-          <path d="M16.3 8.3L13.5 15.3" />
-          <path d="M8 7h8" />
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+          <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
         </svg>
       );
 
     default:
-      // Generic GitHub mark — used as a fallback for any push/repo event.
       return (
         <svg viewBox="0 0 24 24" {...base} className={className}>
           <path d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.43v-1.66c-2.53.55-3.06-1.1-3.06-1.1-.41-1.05-1-1.33-1-1.33-.83-.57.06-.56.06-.56.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.62.75.08-.58.32-.98.57-1.2-2.02-.23-4.15-1.01-4.15-4.5 0-1 .35-1.8.93-2.44-.1-.23-.4-1.16.09-2.42 0 0 .76-.24 2.5.93a8.6 8.6 0 0 1 4.55 0c1.73-1.17 2.5-.93 2.5-.93.48 1.26.18 2.19.09 2.42.58.64.93 1.45.93 2.44 0 3.5-2.13 4.27-4.16 4.5.33.28.62.85.62 1.7v2.53c0 .24.16.51.63.43A9 9 0 0 0 12 3z" />
         </svg>
       );
+  }
+}
+
+export function WeatherIcon({ kind = "clear", className = "w-3.5 h-3.5" }) {
+  switch (kind) {
+    case "clear":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      );
+    case "partly-cloudy":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <circle cx="9" cy="8.5" r="3" />
+          <path d="M9 3v1M4.5 8.5h-1M5.5 5l.7.7M12.5 5l-.7.7" />
+          <path d="M8 18.5h9.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.2 12a3.2 3.2 0 0 0-.2 6.5z" />
+        </svg>
+      );
+    case "cloudy":
+    case "fog":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M7.5 18h9.8a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 7.6 11a3.5 3.5 0 0 0-.1 7z" />
+        </svg>
+      );
+    case "rain":
+    case "drizzle":
+    case "thunder":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M7 15.5h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.7 9a3.2 3.2 0 0 0-.7 6.5z" />
+          <path d="M9 18.5l-1 2.5M13 18.5l-1 2.5M17 18.5l-1 2.5" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+        </svg>
+      );
+  }
+}
+
+export function MediaIcon({ kind, className = "w-4 h-4" }) {
+  switch (kind) {
+    case "play":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <polygon points="7 5 19 12 7 19 7 5" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "pause":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <rect x="6.5" y="5" width="3.5" height="14" rx="0.8" fill="currentColor" stroke="none" />
+          <rect x="14" y="5" width="3.5" height="14" rx="0.8" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "prev":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <line x1="6" y1="6" x2="6" y2="18" />
+          <polygon points="18 6 9 12 18 18 18 6" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "next":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <polygon points="6 6 15 12 6 18 6 6" fill="currentColor" stroke="none" />
+          <line x1="18" y1="6" x2="18" y2="18" />
+        </svg>
+      );
+    case "volume":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9" />
+          <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+        </svg>
+      );
+    case "mute":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9" />
+          <path d="M17 9l4 6M21 9l-4 6" />
+        </svg>
+      );
+    case "rain":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M7 15h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.7 8.5 3.2 3.2 0 0 0 7 15z" />
+          <path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+export function FileIcon({ kind = "doc", className = "w-4 h-4" }) {
+  switch (kind) {
+    case "code":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M6.5 3h8L19 6.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+          <path d="M10 12l-2 2 2 2M14 12l2 2-2 2" />
+        </svg>
+      );
+    case "note":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <rect x="4" y="3.5" width="16" height="17" rx="1.5" />
+          <path d="M8 8.5h8M8 12h8M8 15.5h5" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M6.5 3h8L19 6.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+          <path d="M14 3v3.5a1 1 0 0 0 1 1H19" />
+          <path d="M8.5 13h7M8.5 16h5" />
+        </svg>
+      );
+  }
+}
+
+export function ActionIcon({ kind, className = "w-3.5 h-3.5" }) {
+  switch (kind) {
+    case "external":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M14 4h6v6" />
+          <path d="M10 14L20 4" />
+          <path d="M19 13v6a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H11" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <rect x="9" y="9" width="11" height="11" rx="1.5" />
+          <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5V4.5A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M5 12.5l4.5 4.5L19 7" />
+        </svg>
+      );
+    case "print":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M7 8V4h10v4" />
+          <rect x="4" y="8" width="16" height="8" rx="1.5" />
+          <path d="M7 14h10v6H7z" />
+        </svg>
+      );
+    case "download":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M12 4v11" />
+          <path d="M7.5 11.5L12 16l4.5-4.5" />
+          <path d="M4.5 19.5h15" />
+        </svg>
+      );
+    case "refresh":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M20 11a8 8 0 1 0-2.3 5.6" />
+          <path d="M20 5v6h-6" />
+        </svg>
+      );
+    case "close":
+      return (
+        <svg viewBox="0 0 24 24" {...base} className={className}>
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      );
+    default:
+      return null;
   }
 }
 
@@ -312,9 +499,8 @@ export function BellIcon({ className = "w-3.5 h-3.5" }) {
   );
 }
 
-// Battery renders its own fill level, so it isn't purely stroke-based.
 export function BatteryIcon({ level = 100, className = "w-4 h-4" }) {
-  const w = Math.max(0, Math.min(100, level)) / 100 * 13;
+  const w = (Math.max(0, Math.min(100, level)) / 100) * 13;
   const low = level <= 20;
   return (
     <svg viewBox="0 0 24 24" className={className}>

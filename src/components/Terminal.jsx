@@ -1,9 +1,40 @@
 import { useEffect, useRef, useState } from "react";
-import { projects, LINKEDIN_URL, GITHUB_URL, EMAIL } from "../Data/apps";
+import { apps, projects, LINKEDIN_URL, GITHUB_URL, EMAIL, LEETCODE_URL } from "../Data/apps";
+import {
+  AWARDS_AND_LEADERSHIP,
+  EDUCATION,
+  EXPERIENCE,
+  LEETCODE_STATS,
+  PROFILE,
+  SKILLS_GROUPS,
+} from "../Data/profile";
 
 const PROMPT = "harshan@portfolio ~ %";
 
-function buildOutput(raw, print) {
+const COMMAND_NAMES = [
+  "help",
+  "about",
+  "experience",
+  "skills",
+  "projects",
+  "leetcode",
+  "education",
+  "awards",
+  "contact",
+  "open",
+  "github",
+  "linkedin",
+  "resume",
+  "neofetch",
+  "ls",
+  "cat",
+  "whoami",
+  "date",
+  "echo",
+  "clear",
+];
+
+function buildOutput(raw, onOpenApp) {
   const [cmd, ...args] = raw.trim().split(/\s+/);
   const arg = args.join(" ");
 
@@ -14,58 +45,104 @@ function buildOutput(raw, print) {
     case "help":
       return [
         "available commands:",
-        "  about        short bio",
-        "  skills       tech stack",
-        "  projects     list of projects",
-        "  contact      how to reach me",
-        "  github       open github profile",
-        "  linkedin     open linkedin profile",
-        "  resume       open resume",
-        "  whoami       guess",
-        "  date         current date/time",
-        "  echo <text>  print text back",
-        "  clear        clear the screen",
+        "  about          short bio & focus",
+        "  experience     internship history",
+        "  skills         technical stack",
+        "  projects       personal & ML/ETL projects",
+        "  leetcode       DSA stats & recent AC problems",
+        "  education      academic background",
+        "  awards         honors & club leadership",
+        "  contact        email, phone & profiles",
+        "  open <app>     launch an OS window (e.g. open resume)",
+        "  neofetch       system summary",
+        "  resume         open PDF resume",
+        "  github         open GitHub profile",
+        "  linkedin       open LinkedIn profile",
+        "  ls / cat       inspect virtual files",
+        "  clear          clear terminal output",
       ];
 
     case "about":
-      return [
-        "Harshan — developer working across Python, Java, FastAPI, React,",
-        "and applied ML. Builds full-stack projects spanning data pipelines,",
-        "dashboards, and browser extensions. Active in open source (GSSoC 2026).",
-      ];
+      return [PROFILE.summary];
+
+    case "experience":
+      return EXPERIENCE.flatMap((e) => [
+        `${e.role} @ ${e.company} (${e.period})`,
+        ...e.bullets.map((b) => `  - ${b}`),
+      ]);
 
     case "skills":
-      return [
-        "languages   : Python, Java, JavaScript",
-        "backend     : FastAPI, SQLAlchemy, MySQL",
-        "frontend    : React, Vite, Tailwind CSS",
-        "ml/ai       : applied ML libraries, RAG pipelines",
-        "other       : Chrome extensions, ETL pipelines, blockchain (Ganache)",
-      ];
+      return SKILLS_GROUPS.map((g) => `${g.category.padEnd(26, " ")}: ${g.items.join(", ")}`);
 
     case "projects":
-      return projects.flatMap((p) => [`${p.name} — ${p.desc}`, ""]);
+      return projects.flatMap((p) => [`${p.name} [${p.period}] — ${p.desc}`, ""]);
+
+    case "leetcode":
+      return [
+        `handle   : ${LEETCODE_STATS.username}`,
+        `solved   : ${LEETCODE_STATS.totalSolved} (Easy ${LEETCODE_STATS.easy} / Medium ${LEETCODE_STATS.medium} / Hard ${LEETCODE_STATS.hard})`,
+        `streak   : ${LEETCODE_STATS.streak} days · ${LEETCODE_STATS.activeDays} active days`,
+        `recent   : ${LEETCODE_STATS.recentSolved.slice(0, 4).map((x) => x.title).join(", ")}`,
+      ];
+
+    case "education":
+      return EDUCATION.map(
+        (ed) => `${ed.institution} | ${ed.degree} | ${ed.score} (${ed.period})`
+      );
+
+    case "awards":
+      return AWARDS_AND_LEADERSHIP.map((a) => `- ${a.title} (${a.org})`);
 
     case "contact":
       return [
         `email    : ${EMAIL}`,
+        `phone    : ${PROFILE.phone}`,
+        `location : ${PROFILE.location}`,
         `github   : ${GITHUB_URL.replace("https://", "")}`,
+        `linkedin : ${LINKEDIN_URL.replace("https://www.", "")}`,
+        `leetcode : ${LEETCODE_URL.replace("https://", "")}`,
       ];
 
+    case "open": {
+      if (!arg) {
+        return [`usage: open <app> — available: ${apps.map((a) => a.id).join(", ")}`];
+      }
+      const match = apps.find(
+        (a) => a.id === arg.toLowerCase() || a.title.toLowerCase() === arg.toLowerCase()
+      );
+      if (!match) return [`open: unknown app '${arg}'`];
+      onOpenApp?.(match);
+      return [`launching ${match.title} ...`];
+    }
+
     case "github":
-      window.open(GITHUB_URL, "_blank");
+      window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
       return [`opening ${GITHUB_URL.replace("https://", "")} ...`];
 
     case "linkedin":
-      window.open(LINKEDIN_URL, "_blank");
+      window.open(LINKEDIN_URL, "_blank", "noopener,noreferrer");
       return ["opening linkedin ..."];
 
-    case "resume":
-      window.open("/resume.pdf", "_blank");
-      return ["opening resume.pdf ..."];
+    case "resume": {
+      const pdfUrl = `${import.meta.env.BASE_URL}${PROFILE.resumeFileName}`;
+      window.open(pdfUrl, "_blank", "noopener,noreferrer");
+      return [`opening ${PROFILE.resumeFileName} ...`];
+    }
+
+    case "neofetch":
+      return [
+        `harshan@HarshanOS`,
+        `-----------------`,
+        `OS       : HarshanOS 2.6`,
+        `User     : ${PROFILE.name} (B.E. CSE AI&ML '27)`,
+        `CGPA     : 8.57 (Sem 6)`,
+        `Location : ${PROFILE.location}`,
+        `Stack    : Python, FastAPI, React, MySQL, LangChain`,
+        `LeetCode : ${LEETCODE_STATS.totalSolved} solved (${LEETCODE_STATS.username})`,
+      ];
 
     case "whoami":
-      return ["a developer who put a working terminal in his portfolio."];
+      return ["harshan — developer who built an OS inside his portfolio."];
 
     case "date":
       return [new Date().toString()];
@@ -74,12 +151,14 @@ function buildOutput(raw, print) {
       return [arg || ""];
 
     case "ls":
-      return ["about.txt  skills.txt  projects/  resume.pdf  contact.txt"];
+      return ["about.txt  experience.txt  skills.txt  projects/  leetcode.json  resume.pdf  contact.txt"];
 
     case "cat":
-      if (arg === "about.txt") return buildOutput("about", print);
-      if (arg === "skills.txt") return buildOutput("skills", print);
-      if (arg === "contact.txt") return buildOutput("contact", print);
+      if (arg === "about.txt") return buildOutput("about", onOpenApp);
+      if (arg === "experience.txt") return buildOutput("experience", onOpenApp);
+      if (arg === "skills.txt") return buildOutput("skills", onOpenApp);
+      if (arg === "leetcode.json") return buildOutput("leetcode", onOpenApp);
+      if (arg === "contact.txt") return buildOutput("contact", onOpenApp);
       return [`cat: ${arg || "(no file)"}: No such file or directory`];
 
     case "sudo":
@@ -88,7 +167,7 @@ function buildOutput(raw, print) {
           "[sudo] password for visitor: ********",
           "permission granted.",
           "initiating hiring sequence... done.",
-          "you now have full access to a very motivated developer.",
+          `reach out directly at ${EMAIL} or ${PROFILE.phone}.`,
         ];
       }
       return [`sudo: ${arg}: command not found`];
@@ -98,10 +177,9 @@ function buildOutput(raw, print) {
   }
 }
 
-export default function Terminal() {
+export default function Terminal({ onOpenApp }) {
   const [lines, setLines] = useState([
-    "welcome to harshan's portfolio terminal.",
-    "type 'help' to see available commands.",
+    "HarshanOS Terminal v2.6 — type 'help' for commands, 'Tab' to autocomplete.",
     "",
   ]);
   const [input, setInput] = useState("");
@@ -114,28 +192,40 @@ export default function Terminal() {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [lines]);
 
-  const runCommand = (raw) => {
+  const executeCommand = (raw) => {
     if (raw.trim() === "clear") {
       setLines([]);
       return;
     }
-    const output = buildOutput(raw, () => {});
+    const output = buildOutput(raw, onOpenApp);
     setLines((prev) => [...prev, `${PROMPT} ${raw}`, ...output]);
   };
 
   const onKeyDown = (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const val = input.trim().toLowerCase();
+      if (!val) return;
+      const matches = COMMAND_NAMES.filter((c) => c.startsWith(val));
+      if (matches.length === 1) {
+        setInput(matches[0] + (matches[0] === "open" || matches[0] === "cat" ? " " : ""));
+      } else if (matches.length > 1) {
+        setLines((prev) => [...prev, `${PROMPT} ${input}`, matches.join("  ")]);
+      }
+      return;
+    }
+
     if (e.key === "Enter") {
       if (input.trim() !== "") {
         setHistory((h) => [...h, input]);
       }
-      runCommand(input);
+      executeCommand(input);
       setInput("");
       setHistIndex(null);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (history.length === 0) return;
-      const nextIndex =
-        histIndex === null ? history.length - 1 : Math.max(0, histIndex - 1);
+      const nextIndex = histIndex === null ? history.length - 1 : Math.max(0, histIndex - 1);
       setHistIndex(nextIndex);
       setInput(history[nextIndex]);
     } else if (e.key === "ArrowDown") {
@@ -164,14 +254,14 @@ export default function Terminal() {
         </div>
       ))}
       <div className="flex gap-2">
-        <span className="text-[#5FB5E8]">{PROMPT}</span>
+        <span className="text-[#5FB5E8] shrink-0">{PROMPT}</span>
         <input
           ref={inputRef}
           autoFocus
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          className="flex-1 bg-transparent outline-none text-[#D6EAF7] caret-[#5FB5E8]"
+          className="flex-1 min-w-0 bg-transparent outline-none text-[#D6EAF7] caret-[#5FB5E8]"
           spellCheck={false}
           autoComplete="off"
         />
